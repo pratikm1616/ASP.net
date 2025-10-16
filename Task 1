@@ -1,0 +1,97 @@
+Controller
+
+using Microsoft.AspNetCore.Mvc;
+using MyWebPage.Models;
+
+namespace MyWebPage.Controllers
+{
+    public class EmployeeController : Controller
+    {
+        [HttpGet]
+        public IActionResult Display()
+        {
+            return View();
+        }
+
+        [HttpPost]
+        public IActionResult Display(Employee model)
+        {
+            if (ModelState.IsValid)
+            {
+                // Re-display the view with the submitted data
+                return View(model);
+            }
+
+            // In case of validation errors, re-display form with errors
+            return View(model);
+        }
+    }
+}
+----------------------------------------------------------------------------------------------------
+Module class
+
+using System.ComponentModel.DataAnnotations;
+
+namespace MyWebPage.Models
+{
+    public class Employee
+    {
+        [Required]
+        [Range(0,1000 , ErrorMessage="Id must bw btw 0 to 1000" )]
+        public int Id { get; set; }
+        
+        [Required(ErrorMessage = "Employee name is required..")]
+        [StringLength(100)] 
+        public string Name { get; set; }
+        
+
+        public string Department { get; set; }
+    }
+}
+----------------------------------------------------------------------------------------------
+View -> Employee ->Displayhtml
+
+
+@model MyWebPage.Models.Employee
+
+<h1>I'm display page</h1>
+
+@using (Html.BeginForm("Display", "Employee", FormMethod.Post))
+{
+    <div>
+        @Html.LabelFor(m => m.Id)
+        @Html.TextBoxFor(m => m.Id)
+        @Html.ValidationMessageFor(m => m.Id)
+    </div>
+
+    <div>
+        @Html.LabelFor(m => m.Name)
+        @Html.TextBoxFor(m => m.Name)
+        @Html.ValidationMessageFor(m => m.Name)
+    </div>
+
+    <div>
+        @Html.LabelFor(m => m.Department)
+        @Html.TextBoxFor(m => m.Department)
+        @Html.ValidationMessageFor(m => m.Department)
+    </div>
+
+    <button type="submit">Create</button>
+}
+
+@if (Model != null && !string.IsNullOrEmpty(Model.Name))
+{
+    <h2>Submitted Employee Info:</h2>
+    <p>Id: @Html.DisplayFor(m => m.Id)</p>
+    <p>Name: @Html.DisplayFor(m => m.Name)</p>
+    <p>Department: @Html.DisplayFor(m => m.Department)</p>
+}
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+}
+---------------------------------------------------------------------------------------------
+shared-> layout.html
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-area="" asp-controller="Employee" asp-action="Display">EmployeeDisplay</a>
+                        </li>
