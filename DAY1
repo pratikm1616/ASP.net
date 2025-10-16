@@ -1,0 +1,129 @@
+Controller --> homecontroller ,ProductController
+
+using System.Diagnostics;
+using Microsoft.AspNetCore.Mvc;
+using ProductDetails.Models;
+
+namespace ProductDetails.Controllers
+{
+    public class HomeController : Controller
+    {
+        private readonly ILogger<HomeController> _logger;
+
+        public HomeController(ILogger<HomeController> logger)
+        {
+            _logger = logger;
+        }
+
+        public IActionResult Index()
+        {
+            return View();
+        }
+
+        public IActionResult Privacy()
+        {
+            return View();
+        }
+
+        [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
+        public IActionResult Error()
+        {
+            return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+        }
+    }
+}
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ProductController
+
+using Microsoft.AspNetCore.Mvc;
+using ProductDetails.Models;
+
+namespace ProductDetails.Controllers
+{
+    public class ProductController : Controller
+    {
+        public IActionResult Index()
+        {
+            return View();
+        }
+        [HttpGet]
+        public IActionResult Create() {
+            return View();
+        }
+
+        [HttpPost]
+        public IActionResult Create(CreateProductViewModel model)
+        {
+            if (ModelState.IsValid)
+            {
+                return RedirectToAction("Index");
+
+            }
+            return View(model);
+        }
+    }
+}
+
+======================================================================================================================
+Model --> ProductViewModel.cs
+
+using System.ComponentModel.DataAnnotations;
+
+namespace ProductDetails.Models
+{
+    public class CreateProductViewModel
+    {
+        // only used for giving restrictions  requires means this field is compulsary 
+        [Required(ErrorMessage="Peoduct name is required..")]
+        [StringLength(100)]     //max length if u add more than length it will give error
+
+        public string Name { get; set; }
+        [Required]
+        [Range(0.01,1000.00,ErrorMessage ="Price must between")]    //value must btw given range
+
+        public decimal Price { get; set; }
+        [Range(0,1000)]
+
+        public int StockLevel {  get; set; }
+        
+    }
+}
+
+====================================================================================================================================
+View-->Home -->  index and Privacy
+
+View -->Product
+
+
+@model ProductDetails.Models.CreateProductViewModel
+
+<h2>Create new Product</h2>
+
+@using (Html.BeginForm("Create", "Product", FormMethod.Post))
+{
+    <div>
+        @Html.LabelFor(m => m.Name)
+        @Html.TextBoxFor(m => m.Name)
+        @Html.ValidationMessageFor(m => m.Name)
+    </div>
+
+    <div>
+        @Html.LabelFor(m => m.Price)
+        @Html.TextBoxFor(m => m.Price)
+        @Html.ValidationMessageFor(m => m.Price)
+    </div>
+
+    <div>
+        @Html.LabelFor(m => m.StockLevel)
+        @Html.TextBoxFor(m => m.StockLevel)
+        @Html.ValidationMessageFor(m => m.StockLevel)
+    </div>
+
+    <button type="submit">Create</button>
+}
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+}
+
+=========================================================================================================================================
